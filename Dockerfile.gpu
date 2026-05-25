@@ -1,0 +1,15 @@
+# Dockerfile.gpu - Versione Full (~5GB, include CUDA)
+FROM ultralytics/ultralytics:latest
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+# Qui PyTorch e CUDA sono già installati, aggiungiamo solo la UI
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+EXPOSE 8501
+
+CMD ["streamlit", "run", "app.py", "--server.address=0.0.0.0"]

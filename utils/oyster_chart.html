@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Oyster Presence — Trans Lagoonal</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#f1f5f9;color:#1a2533;font-family:'Segoe UI',Arial,sans-serif;padding:36px 32px;min-height:100vh}
+.wrap{max-width:1120px;margin:0 auto}
+header{margin-bottom:22px}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px}
+h1{font-size:clamp(16px,2.5vw,22px);font-weight:700;color:#0f172a;margin-bottom:3px}
+.subtitle{font-size:11px;color:#64748b}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:8px 15px;border:none;border-radius:5px;font-size:11px;font-weight:600;cursor:pointer;transition:opacity .2s,transform .1s;white-space:nowrap}
+.btn:hover{opacity:.85;transform:translateY(-1px)}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-secondary{background:#fff;color:#374151;border:1px solid #d1d5db}
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.stat{background:#fff;border:1px solid #e2e8f0;border-radius:7px;padding:13px 14px;border-left:3px solid #2563eb}
+.stat-lbl{font-size:9px;font-weight:700;color:#64748b;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px}
+.stat-val{font-size:24px;font-weight:700;color:#0f172a;line-height:1}
+.stat-sub{font-size:9px;color:#94a3b8;margin-top:2px}
+#chartCard{background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:20px 20px 14px;margin-bottom:14px}
+.chart-hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;flex-wrap:wrap;gap:8px}
+#chartCard h2{font-size:14px;font-weight:700;color:#0f172a}
+.chart-sub{font-size:10px;color:#94a3b8;margin-bottom:16px}
+.canvas-wrap{position:relative;height:420px}
+#tableCard{background:#fff;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:14px}
+.table-hdr{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;background:#f8fafc;border-bottom:1px solid #e2e8f0}
+.table-hdr h3{font-size:12px;font-weight:700;color:#374151}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead th{background:#f1f5f9;padding:8px 11px;text-align:left;font-size:9px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid #e2e8f0}
+tbody tr{border-bottom:1px solid #f8fafc;transition:background .15s}
+tbody tr:hover{background:#f8fafc}
+tbody tr.no-gps td{opacity:.55;font-style:italic}
+td{padding:8px 11px;color:#374151}
+td.num{font-weight:700;color:#0f172a;font-size:12px}
+td.peak{font-weight:700;color:#2563eb;font-size:12px}
+.tag{display:inline-block;font-size:9px;padding:2px 7px;border-radius:99px;font-weight:700}
+.t1{background:#dbeafe;color:#1d4ed8}.t2{background:#dcfce7;color:#15803d}
+.t3{background:#fce7f3;color:#be185d}.tna{background:#f1f5f9;color:#64748b}
+.d0114{background:#fef3c7;color:#92400e}.d1106{background:#ede9fe;color:#6b21a8}
+.bar-bg{background:#e2e8f0;border-radius:3px;height:5px;overflow:hidden;min-width:70px}
+.bar-fill{height:100%;background:#2563eb;border-radius:3px}
+footer{font-size:9px;color:#94a3b8;text-align:right}
+@media(max-width:700px){.stats-row{grid-template-columns:repeat(2,1fr)};body{padding:16px 12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="header-top">
+    <div>
+      <h1>Oyster presence along the Trans lagoonal</h1>
+      <p class="subtitle">35 clip · 24 con GPS · 2 giorni di survey · Laguna di Venezia</p>
+    </div>
+    <div class="btn-group">
+      <button class="btn btn-primary" onclick="downloadChartPNG()">⬇ Scarica Grafico PNG</button>
+      <button class="btn btn-secondary" onclick="downloadCSV()">⬇ Scarica Tabella CSV</button>
+    </div>
+  </div>
+</header>
+
+<div class="stats-row">
+  <div class="stat"><div class="stat-lbl">Max ostriche</div><div class="stat-val">549</div><div class="stat-sub">picco assoluto</div></div>
+  <div class="stat"><div class="stat-lbl">Clip totali</div><div class="stat-val">35</div><div class="stat-sub">24 con coord. GPS</div></div>
+  <div class="stat"><div class="stat-lbl">Giorni survey</div><div class="stat-val">2</div><div class="stat-sub">sessioni di campo</div></div>
+  <div class="stat"><div class="stat-lbl">Clip › 100 ostriche</div><div class="stat-val">7</div><div class="stat-sub">su 35 totali</div></div>
+</div>
+
+<div id="chartCard">
+  <div class="chart-hdr">
+    <h2>Oyster presence along the Trans lagoonal</h2>
+  </div>
+  <p class="chart-sub">Numero massimo di ostriche per clip · X = Longitudine GPS · clip senza GPS escluse</p>
+  <div class="canvas-wrap"><canvas id="mainChart"></canvas></div>
+</div>
+
+<div id="tableCard">
+  <div class="table-hdr"><h3>Tutti i clip (35)</h3></div>
+  <table>
+    <thead><tr>
+      <th>Giorno</th><th>Ora inizio</th><th>Durata (s)</th><th>Max Ostriche</th>
+      <th>Barra</th><th>Transetto</th><th>Latitudine</th><th>Longitudine</th><th>Fonte</th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+<footer>Laguna di Venezia · AI Oyster Detection · Trans Lagoonal Survey</footer>
+</div>
+
+<script>
+const chartData = {"datasets": [{"label": "GLDS0114 \u2013 Transetto 1.0", "data": [{"x": 12.1923, "y": 295, "time": "09:35:26", "lat": 45.29522, "frames": 115.0, "file": "GLDS0114_093526588_data.csv"}, {"x": 12.19311, "y": 4, "time": "09:37:28", "lat": 45.29517, "frames": 17.0, "file": "GLDS0114_093728253_data.csv"}, {"x": 12.19633, "y": 156, "time": "09:38:10", "lat": 45.29495, "frames": 66.8, "file": "GLDS0114_093810121_data.csv"}, {"x": 12.19963, "y": 37, "time": "09:40:23", "lat": 45.29473, "frames": 27.2, "file": "GLDS0114_094023612_data.csv"}, {"x": 12.20072, "y": 1, "time": "09:40:55", "lat": 45.29466, "frames": 26.8, "file": "GLDS0114_094055448_data.csv"}, {"x": 12.20618, "y": 196, "time": "09:41:52", "lat": 45.2943, "frames": 125.6, "file": "GLDS0114_094152698_data.csv"}, {"x": 12.2105, "y": 549, "time": "09:44:09", "lat": 45.29401, "frames": 112.0, "file": "GLDS0114_094409249_data.csv"}, {"x": 12.21253, "y": 67, "time": "09:46:13", "lat": 45.29388, "frames": 45.8, "file": "GLDS0114_094613329_data.csv"}, {"x": 12.21393, "y": 186, "time": "09:47:08", "lat": 45.29378, "frames": 31.2, "file": "GLDS0114_094708205_data.csv"}, {"x": 12.21761, "y": 194, "time": "09:48:15", "lat": 45.29354, "frames": 68.9, "file": "GLDS0114_094815273_data.csv"}, {"x": 12.22112, "y": 43, "time": "09:49:34", "lat": 45.29331, "frames": 90.0, "file": "GLDS0114_094934403.csv"}, {"x": 12.22353, "y": 8, "time": "09:51:47", "lat": 45.29314, "frames": 25.0, "file": "GLDS0114_095147941.csv"}, {"x": 12.22641, "y": 36, "time": "09:52:24", "lat": 45.29295, "frames": 71.0, "file": "GLDS0114_095224581.csv"}, {"x": 12.22928, "y": 88, "time": "09:53:54", "lat": 45.29276, "frames": 63.0, "file": "GLDS0114_095354701.csv"}, {"x": 12.2331, "y": 19, "time": "09:55:08", "lat": 45.29251, "frames": 98.0, "file": "GLDS0114_095508359.csv"}, {"x": 12.24393, "y": 49, "time": "10:00:22", "lat": 45.29179, "frames": 93.0, "file": "GLDS0114_100022631.csv"}, {"x": 12.24688, "y": 88, "time": "10:02:19", "lat": 45.29159, "frames": 60.0, "file": "GLDS0114_100219853.csv"}, {"x": 12.25143, "y": 112, "time": "10:03:28", "lat": 45.29129, "frames": 121.0, "file": "GLDS0114_100328295.csv"}, {"x": 12.25487, "y": 85, "time": "10:05:52", "lat": 45.29106, "frames": 75.0, "file": "GLDS0114_100552426.csv"}, {"x": 12.25715, "y": 60, "time": "10:07:23", "lat": 45.29091, "frames": 49.0, "file": "GLDS0114_100723936.csv"}, {"x": 12.26132, "y": 100, "time": "10:08:33", "lat": 45.29063, "frames": 98.0, "file": "GLDS0114_100833520.csv"}, {"x": 12.26335, "y": 38, "time": "10:10:16", "lat": 45.2905, "frames": 53.0, "file": "GLDS0114_101016624.csv"}], "borderColor": "#2563eb", "backgroundColor": "rgba(37,99,235,0.07)", "pointBackgroundColor": ["#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#f59e0b", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb", "#2563eb"], "pointRadius": [5, 5, 5, 5, 5, 5, 8, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5], "pointBorderColor": "#fff", "pointBorderWidth": 2, "pointHoverRadius": 10, "fill": true, "tension": 0.3, "borderWidth": 2, "parsing": {"xAxisKey": "x", "yAxisKey": "y"}}, {"label": "GLDS0114 \u2013 Transetto 2.0", "data": [{"x": 12.28756, "y": 6, "time": "10:40:02", "lat": 45.26603, "frames": 424.0, "file": "GLDS0114_104002441.csv"}], "borderColor": "#16a34a", "backgroundColor": "rgba(22,163,74,0.07)", "pointBackgroundColor": ["#f59e0b"], "pointRadius": [8], "pointBorderColor": "#fff", "pointBorderWidth": 2, "pointHoverRadius": 10, "fill": true, "tension": 0.3, "borderWidth": 2, "parsing": {"xAxisKey": "x", "yAxisKey": "y"}}, {"label": "GLDS0114 \u2013 Transetto 3.0", "data": [{"x": 12.26025, "y": 0, "time": "10:59:56", "lat": 45.19371, "frames": 379.0, "file": "GLDS0114_105956606.csv"}], "borderColor": "#dc2626", "backgroundColor": "rgba(220,38,38,0.07)", "pointBackgroundColor": ["#f59e0b"], "pointRadius": [8], "pointBorderColor": "#fff", "pointBorderWidth": 2, "pointHoverRadius": 10, "fill": true, "tension": 0.3, "borderWidth": 2, "parsing": {"xAxisKey": "x", "yAxisKey": "y"}}]};
+const tableRows = [{"data": "2025-11-06", "giorno": "GLDS1106", "file": "GLDS1106_103628308_data.csv", "ora_inizio": "10:36:28", "ts_inizio_ms": 1762425388308, "ts_fine_ms": 1762425402641, "durata_s": 14.3, "max_ostriche": 0, "transetto": NaN, "latitudine": NaN, "longitudine": NaN, "fonte": "frame-by-frame CSV"}, {"data": "2025-11-06", "giorno": "GLDS1106", "file": "GLDS1106_104249633_data.csv", "ora_inizio": "10:42:49", "ts_inizio_ms": 1762425769633, "ts_fine_ms": 1762425930966, "durata_s": 161.3, "max_ostriche": 3, "transetto": NaN, "latitudine": NaN, "longitudine": NaN, "fonte": "frame-by-frame CSV"}, {"data": "2025-11-06", "giorno": "GLDS1106", "file": "GLDS1106_104534171_data.csv", "ora_inizio": "10:45:34", "ts_inizio_ms": 1762425934171, "ts_fine_ms": 1762425975471, "durata_s": 41.3, "max_ostriche": 0, "transetto": NaN, "latitudine": NaN, "longitudine": NaN, "fonte": "frame-by-frame CSV"}, {"data": "2025-11-06", "giorno": "GLDS1106", "file": "GLDS1106_105308114_data.csv", "ora_inizio": "10:53:08", "ts_inizio_ms": 1762426388114, "ts_fine_ms": 1762426427947, "durata_s": 39.8, "max_ostriche": 0, "transetto": NaN, "latitudine": NaN, "longitudine": NaN, "fonte": "frame-by-frame CSV"}, {"data": "2025-11-06", "giorno": "GLDS1106", "file": "GLDS1106_105458379_data.csv", "ora_inizio": "10:54:58", "ts_inizio_ms": 1762426498379, "ts_fine_ms": 1762426584112, "durata_s": 85.7, "max_ostriche": 0, "transetto": NaN, "latitudine": NaN, "longitudine": NaN, "fonte": "frame-by-frame CSV"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_093526588_data.csv", "ora_inizio": "09:35:26", "ts_inizio_ms": 1768383326588, "ts_fine_ms": 1768383441588, "durata_s": 115.0, "max_ostriche": 295, "transetto": 1.0, "latitudine": 45.29522, "longitudine": 12.1923, "fonte": "frame-by-frame CSV"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_093728253_data.csv", "ora_inizio": "09:37:28", "ts_inizio_ms": 1768383448253, "ts_fine_ms": 1768383465253, "durata_s": 17.0, "max_ostriche": 4, "transetto": 1.0, "latitudine": 45.29517, "longitudine": 12.19311, "fonte": "frame-by-frame CSV"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_093810121_data.csv", "ora_inizio": "09:38:10", "ts_inizio_ms": 1768383490121, "ts_fine_ms": 1768383556887, "durata_s": 66.8, "max_ostriche": 156, "transetto": 1.0, "latitudine": 45.29495, "longitudine": 12.19633, "fonte": "frame-by-frame CSV"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_094023612_data.csv", "ora_inizio": "09:40:23", "ts_inizio_ms": 1768383623612, "ts_fine_ms": 1768383650778, "durata_s": 27.2, "max_ostriche": 37, "transetto": 1.0, "latitudine": 45.29473, "longitudine": 12.19963, "fonte": "frame-by-frame CSV"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_094055448_data.csv", "ora_inizio": "09:40:55", "ts_inizio_ms": 1768383655448, "ts_fine_ms": 1768383682214, "durata_s": 26.8, "max_ostriche": 1, "transetto": 1.0, "latitudine": 45.29466, "longitudine": 12.20072, "fonte": "frame-by-frame CSV"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_094152698_data.csv", "ora_inizio": "09:41:52", "ts_inizio_ms": 1768383712698, "ts_fine_ms": 1768383838331, "durata_s": 125.6, "max_ostriche": 196, "transetto": 1.0, "latitudine": 45.2943, "longitudine": 12.20618, "fonte": "frame-by-frame CSV"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_094409249_data.csv", "ora_inizio": "09:44:09", "ts_inizio_ms": 1768383849249, "ts_fine_ms": 1768383961215, "durata_s": 112.0, "max_ostriche": 549, "transetto": 1.0, "latitudine": 45.29401, "longitudine": 12.2105, "fonte": "frame-by-frame CSV"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_094613329_data.csv", "ora_inizio": "09:46:13", "ts_inizio_ms": 1768383973329, "ts_fine_ms": 1768384019129, "durata_s": 45.8, "max_ostriche": 67, "transetto": 1.0, "latitudine": 45.29388, "longitudine": 12.21253, "fonte": "frame-by-frame CSV"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_094708205_data.csv", "ora_inizio": "09:47:08", "ts_inizio_ms": 1768384028205, "ts_fine_ms": 1768384059405, "durata_s": 31.2, "max_ostriche": 186, "transetto": 1.0, "latitudine": 45.29378, "longitudine": 12.21393, "fonte": "frame-by-frame CSV"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_094815273_data.csv", "ora_inizio": "09:48:15", "ts_inizio_ms": 1768384095273, "ts_fine_ms": 1768384164206, "durata_s": 68.9, "max_ostriche": 194, "transetto": 1.0, "latitudine": 45.29354, "longitudine": 12.21761, "fonte": "frame-by-frame CSV"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_094934403.csv", "ora_inizio": "09:49:34", "ts_inizio_ms": 1768384174403, "ts_fine_ms": 1768384264403, "durata_s": 90.0, "max_ostriche": 43, "transetto": 1.0, "latitudine": 45.29331, "longitudine": 12.22112, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_095147941.csv", "ora_inizio": "09:51:47", "ts_inizio_ms": 1768384307941, "ts_fine_ms": 1768384332941, "durata_s": 25.0, "max_ostriche": 8, "transetto": 1.0, "latitudine": 45.29314, "longitudine": 12.22353, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_095224581.csv", "ora_inizio": "09:52:24", "ts_inizio_ms": 1768384344581, "ts_fine_ms": 1768384415581, "durata_s": 71.0, "max_ostriche": 36, "transetto": 1.0, "latitudine": 45.29295, "longitudine": 12.22641, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_095354701.csv", "ora_inizio": "09:53:54", "ts_inizio_ms": 1768384434701, "ts_fine_ms": 1768384497701, "durata_s": 63.0, "max_ostriche": 88, "transetto": 1.0, "latitudine": 45.29276, "longitudine": 12.22928, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_095508359.csv", "ora_inizio": "09:55:08", "ts_inizio_ms": 1768384508359, "ts_fine_ms": 1768384606359, "durata_s": 98.0, "max_ostriche": 19, "transetto": 1.0, "latitudine": 45.29251, "longitudine": 12.2331, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_100022631.csv", "ora_inizio": "10:00:22", "ts_inizio_ms": 1768384822631, "ts_fine_ms": 1768384915631, "durata_s": 93.0, "max_ostriche": 49, "transetto": 1.0, "latitudine": 45.29179, "longitudine": 12.24393, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_100219853.csv", "ora_inizio": "10:02:19", "ts_inizio_ms": 1768384939853, "ts_fine_ms": 1768384999853, "durata_s": 60.0, "max_ostriche": 88, "transetto": 1.0, "latitudine": 45.29159, "longitudine": 12.24688, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_100328295.csv", "ora_inizio": "10:03:28", "ts_inizio_ms": 1768385008295, "ts_fine_ms": 1768385129295, "durata_s": 121.0, "max_ostriche": 112, "transetto": 1.0, "latitudine": 45.29129, "longitudine": 12.25143, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_100552426.csv", "ora_inizio": "10:05:52", "ts_inizio_ms": 1768385152426, "ts_fine_ms": 1768385227426, "durata_s": 75.0, "max_ostriche": 85, "transetto": 1.0, "latitudine": 45.29106, "longitudine": 12.25487, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_100723936.csv", "ora_inizio": "10:07:23", "ts_inizio_ms": 1768385243936, "ts_fine_ms": 1768385292936, "durata_s": 49.0, "max_ostriche": 60, "transetto": 1.0, "latitudine": 45.29091, "longitudine": 12.25715, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_100833520.csv", "ora_inizio": "10:08:33", "ts_inizio_ms": 1768385313520, "ts_fine_ms": 1768385411520, "durata_s": 98.0, "max_ostriche": 100, "transetto": 1.0, "latitudine": 45.29063, "longitudine": 12.26132, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_101016624.csv", "ora_inizio": "10:10:16", "ts_inizio_ms": 1768385416624, "ts_fine_ms": 1768385469624, "durata_s": 53.0, "max_ostriche": 38, "transetto": 1.0, "latitudine": 45.2905, "longitudine": 12.26335, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_104002441.csv", "ora_inizio": "10:40:02", "ts_inizio_ms": 1768387202441, "ts_fine_ms": 1768387626441, "durata_s": 424.0, "max_ostriche": 6, "transetto": 2.0, "latitudine": 45.26603, "longitudine": 12.28756, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_105956606.csv", "ora_inizio": "10:59:56", "ts_inizio_ms": 1768388396606, "ts_fine_ms": 1768388775606, "durata_s": 379.0, "max_ostriche": 0, "transetto": 3.0, "latitudine": 45.19371, "longitudine": 12.26025, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_111558822.csv", "ora_inizio": "11:15:58", "ts_inizio_ms": 1768389358822, "ts_fine_ms": 1768389702822, "durata_s": 344.0, "max_ostriche": 0, "transetto": NaN, "latitudine": NaN, "longitudine": NaN, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_112748232.csv", "ora_inizio": "11:27:48", "ts_inizio_ms": 1768390068232, "ts_fine_ms": 1768390269232, "durata_s": 201.0, "max_ostriche": 0, "transetto": NaN, "latitudine": NaN, "longitudine": NaN, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_113932109.csv", "ora_inizio": "11:39:32", "ts_inizio_ms": 1768390772109, "ts_fine_ms": 1768390977109, "durata_s": 205.0, "max_ostriche": 0, "transetto": NaN, "latitudine": NaN, "longitudine": NaN, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_115340614.csv", "ora_inizio": "11:53:40", "ts_inizio_ms": 1768391620614, "ts_fine_ms": 1768391831614, "durata_s": 211.0, "max_ostriche": 0, "transetto": NaN, "latitudine": NaN, "longitudine": NaN, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_120441530.csv", "ora_inizio": "12:04:41", "ts_inizio_ms": 1768392281530, "ts_fine_ms": 1768392464530, "durata_s": 183.0, "max_ostriche": 0, "transetto": NaN, "latitudine": NaN, "longitudine": NaN, "fonte": "compact CSV (max+durata)"}, {"data": "2026-01-14", "giorno": "GLDS0114", "file": "GLDS0114_121349301.csv", "ora_inizio": "12:13:49", "ts_inizio_ms": 1768392829301, "ts_fine_ms": 1768392974301, "durata_s": 145.0, "max_ostriche": 0, "transetto": NaN, "latitudine": NaN, "longitudine": NaN, "fonte": "compact CSV (max+durata)"}];
+const GMAX      = 549;
+
+// table
+const tbody = document.getElementById('tbody');
+tableRows.forEach(d => {
+  const pct    = (d.max_ostriche/GMAX*100).toFixed(1);
+  const isPeak = d.max_ostriche === GMAX;
+  const noGps  = !d.latitudine || d.transetto==='N/A';
+  const tagT   = {1:'t1',2:'t2',3:'t3'}[d.transetto] || 'tna';
+  const tagD   = d.giorno==='GLDS0114' ? 'd0114' : 'd1106';
+  tbody.innerHTML += `<tr class="${noGps?'no-gps':''}">
+    <td><span class="tag ${tagD}">${d.giorno}</span></td>
+    <td>${d.ora_inizio}</td>
+    <td style="color:#94a3b8">${d.durata_s??''}</td>
+    <td class="${isPeak?'peak':'num'}">${d.max_ostriche}${isPeak?' ★':''}</td>
+    <td><div class="bar-bg"><div class="bar-fill" style="width:${pct}%"></div></div></td>
+    <td><span class="tag ${tagT}">${d.transetto==='N/A'?'N/A':'T'+d.transetto}</span></td>
+    <td style="font-size:10px;color:#64748b">${d.latitudine||'—'}</td>
+    <td style="font-size:10px;color:#64748b">${d.longitudine||'—'}</td>
+    <td style="font-size:9px;color:#94a3b8">${d.fonte??''}</td>
+  </tr>`;
+});
+
+// chart
+const ctx   = document.getElementById('mainChart').getContext('2d');
+const chart = new Chart(ctx, {
+  type:'line', data:chartData,
+  options:{
+    responsive:true, maintainAspectRatio:false,
+    animation:{duration:1200,easing:'easeInOutQuart'},
+    plugins:{
+      legend:{labels:{color:'#374151',font:{size:11},boxWidth:12,padding:16}},
+      tooltip:{
+        backgroundColor:'#1e293b',titleColor:'#94a3b8',bodyColor:'#f1f5f9',
+        borderColor:'#334155',borderWidth:1,padding:11,
+        callbacks:{
+          title: items => `${chartData.datasets[items[0].datasetIndex].label} · ${items[0].raw.time}`,
+          label: item  => `  Ostriche max: ${item.raw.y}`,
+          afterLabel: item => [`  Lat: ${item.raw.lat?.toFixed(5)}°N`,`  Lon: ${item.raw.x?.toFixed(5)}°E`,`  Durata: ${item.raw.frames}s`]
+        }
+      }
+    },
+    scales:{
+      x:{type:'linear',
+        ticks:{color:'#64748b',font:{size:10},callback:v=>v.toFixed(3)+'°E',maxTicksLimit:12},
+        grid:{color:'#f1f5f9'},border:{color:'#e2e8f0'},
+        title:{display:true,text:'Longitudine GPS (direzione percorso →)',color:'#94a3b8',font:{size:10},padding:{top:8}}
+      },
+      y:{min:0,
+        ticks:{color:'#64748b',font:{size:10},stepSize:50},
+        grid:{color:'#f1f5f9'},border:{color:'#e2e8f0'},
+        title:{display:true,text:'Number of oysters',color:'#94a3b8',font:{size:10},padding:{bottom:8}}
+      }
+    }
+  }
+});
+
+function downloadChartPNG() {
+  const btn=event.target; btn.textContent='Generando…'; btn.disabled=true;
+  html2canvas(document.getElementById('chartCard'),{scale:2.5,backgroundColor:'#ffffff',useCORS:true,logging:false})
+    .then(canvas=>{
+      const a=document.createElement('a');
+      a.download='oyster_presence_trans_lagoonal.png';
+      a.href=canvas.toDataURL('image/png'); a.click();
+      btn.textContent='⬇ Scarica Grafico PNG'; btn.disabled=false;
+    });
+}
+
+function downloadCSV() {
+  const h=['Giorno','Ora inizio','Durata (s)','Max Ostriche','Transetto','Latitudine','Longitudine','File','Fonte'];
+  const r=tableRows.map(d=>[d.giorno,d.ora_inizio,d.durata_s??'',d.max_ostriche,d.transetto,d.latitudine||'',d.longitudine||'',d.file||'',d.fonte||'']);
+  const csv=[h,...r].map(x=>x.map(v=>`"${v}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8;'}));
+  a.download='oyster_data_export.csv'; a.click();
+}
+</script>
+</body>
+</html>

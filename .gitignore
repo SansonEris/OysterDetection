@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Pesi del modello (troppo grandi per GitHub)
+models/*.pt
+
+# Video e output (pesanti, non vanno in repo)
+videos/
+workspace/
+outputs/
+gps/*.csv
+
+# Docker
+.docker/
+
+# OS
+.DS_Store
+Thumbs.db
